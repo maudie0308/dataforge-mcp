@@ -1,0 +1,812 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DataForge MCP",
+    "version": "1.0.0",
+    "description": "Stateless MCP and REST data processing on Apify."
+  },
+  "servers": [
+    {
+      "url": "https://juicy-attic--dataforge-mcp.apify.actor"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Check readiness",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpRequest",
+        "summary": "Send a stateless JSON-RPC request. Accept application/json and text/event-stream.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Notification accepted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "mcpStream",
+        "summary": "Open an MCP event stream",
+        "responses": {
+          "200": {
+            "description": "Events",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "mcpDelete",
+        "summary": "End MCP transport",
+        "responses": {
+          "200": {
+            "description": "Closed"
+          },
+          "405": {
+            "description": "No persistent session"
+          }
+        }
+      }
+    },
+    "/api/tools/extract_pdf_text": {
+      "post": {
+        "operationId": "extract_pdf_text",
+        "summary": "Extract PDF pages and metadata from pdfBase64 or pdfUrl, optionally selecting a page range.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pdfBase64": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pdfUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  },
+                  "pageRange": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "outputFormat": {
+                    "default": "markdown",
+                    "type": "string",
+                    "enum": ["markdown", "text", "json"]
+                  },
+                  "maxChars": {
+                    "default": 200000,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 2000000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "pdfBase64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFs0IDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgMyAwIFIgPj4gPj4gL0NvbnRlbnRzIDUgMCBSID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNDcgPj4Kc3RyZWFtCkJUIC9GMSAxNCBUZiA1MCA3MDAgVGQgKEhlbGxvIERhdGFGb3JnZSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAxODUgMDAwMDAgbiAKMDAwMDAwMDMxMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjQwNwolJUVPRgo="
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "type": "object",
+                      "properties": {
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "type": "integer"
+                        },
+                        "downloadUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "base64": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "fileName": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "sizeBytes": {
+                      "type": "integer"
+                    },
+                    "downloadUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "base64": {
+                      "type": "string"
+                    },
+                    "pageCount": {
+                      "type": "integer"
+                    },
+                    "extractedPages": {
+                      "type": "integer"
+                    },
+                    "wordCount": {
+                      "type": "integer"
+                    },
+                    "charCount": {
+                      "type": "integer"
+                    },
+                    "metadata": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "markdown": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or source"
+          },
+          "413": {
+            "description": "Request too large"
+          }
+        }
+      }
+    },
+    "/api/tools/extract_spreadsheet": {
+      "post": {
+        "operationId": "extract_spreadsheet",
+        "summary": "Read XLSX, CSV or TSV from fileBase64, fileUrl or csvText and infer column types.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fileBase64": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fileUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  },
+                  "csvText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sheetName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "allSheets": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "markdownRows": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 500
+                  },
+                  "outputFormat": {
+                    "default": "json",
+                    "type": "string",
+                    "enum": ["json", "csv"]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "csvText": "city,count\nParis,2\nLima,3",
+                "markdownRows": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "type": "object",
+                      "properties": {
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "type": "integer"
+                        },
+                        "downloadUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "base64": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "rowCount": {
+                      "type": "integer"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "columnTypes": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "sheets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "markdownTable": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or source"
+          },
+          "413": {
+            "description": "Request too large"
+          }
+        }
+      }
+    },
+    "/api/tools/transform_dedupe_dataset": {
+      "post": {
+        "operationId": "transform_dedupe_dataset",
+        "summary": "Merge or join JSON rows or CSV, deduplicate, filter, sort and export.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "datasets": {
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "maxItems": 50000,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": true
+                          }
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "dedupeBy": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    ]
+                  },
+                  "joinOn": {
+                    "type": "object",
+                    "properties": {
+                      "leftKey": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "rightKey": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "joinType": {
+                        "default": "inner",
+                        "type": "string",
+                        "enum": ["inner", "left"]
+                      }
+                    },
+                    "required": ["leftKey", "rightKey"],
+                    "additionalProperties": false
+                  },
+                  "filter": {
+                    "type": "object",
+                    "properties": {
+                      "column": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "operator": {
+                        "type": "string",
+                        "enum": ["eq", "neq", "contains", "gt", "lt", "nonEmpty"]
+                      },
+                      "value": {
+                        "type": ["string", "number", "boolean", "null"]
+                      }
+                    },
+                    "required": ["column", "operator"],
+                    "additionalProperties": false
+                  },
+                  "sortBy": {
+                    "type": "object",
+                    "properties": {
+                      "column": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "direction": {
+                        "default": "asc",
+                        "type": "string",
+                        "enum": ["asc", "desc"]
+                      }
+                    },
+                    "required": ["column"],
+                    "additionalProperties": false
+                  },
+                  "selectColumns": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "previewRows": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 500
+                  },
+                  "outputFormat": {
+                    "default": "json",
+                    "type": "string",
+                    "enum": ["json", "csv", "ndjson", "markdown"]
+                  }
+                },
+                "required": ["datasets"],
+                "additionalProperties": false
+              },
+              "example": {
+                "datasets": [
+                  [
+                    {
+                      "id": 1,
+                      "name": "Ada"
+                    },
+                    {
+                      "id": 1,
+                      "name": "Ada"
+                    }
+                  ]
+                ],
+                "dedupeBy": "id"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "type": "object",
+                      "properties": {
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "type": "integer"
+                        },
+                        "downloadUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "base64": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "inputRowCount": {
+                      "type": "integer"
+                    },
+                    "outputRowCount": {
+                      "type": "integer"
+                    },
+                    "duplicatesRemoved": {
+                      "type": "integer"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "previewRows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or source"
+          },
+          "413": {
+            "description": "Request too large"
+          }
+        }
+      }
+    },
+    "/api/tools/fetch_rss_atom": {
+      "post": {
+        "operationId": "fetch_rss_atom",
+        "summary": "Read feedUrls or inline xmlContent (RSS, Atom or JSON Feed) and return recent unique items.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "feedUrls": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    }
+                  },
+                  "xmlContent": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "keywords": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "sinceIsoDate": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      }
+                    ]
+                  },
+                  "maxItems": {
+                    "default": 50,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 500
+                  },
+                  "includeMarkdown": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "xmlContent": "<rss version=\"2.0\"><channel><title>News</title><item><title>DataForge update</title><link>https://example.org/news</link></item></channel></rss>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "type": "object",
+                      "properties": {
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "type": "integer"
+                        },
+                        "downloadUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "base64": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "itemCount": {
+                      "type": "integer"
+                    },
+                    "markdown": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or source"
+          },
+          "413": {
+            "description": "Request too large"
+          }
+        }
+      }
+    },
+    "/api/tools/extract_sitemap_urls": {
+      "post": {
+        "operationId": "extract_sitemap_urls",
+        "summary": "Discover and filter sitemap URLs from a site root, direct sitemapUrl or inline xmlContent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sitemapUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  },
+                  "xmlContent": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "includePattern": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "excludePattern": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "lastmodAfter": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      }
+                    ]
+                  },
+                  "maxUrls": {
+                    "default": 1000,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 20000
+                  },
+                  "maxDepth": {
+                    "default": 2,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "maxSitemaps": {
+                    "default": 15,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 15
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "xmlContent": "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://example.org/docs</loc></url></urlset>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifact": {
+                      "type": "object",
+                      "properties": {
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "sizeBytes": {
+                          "type": "integer"
+                        },
+                        "downloadUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "base64": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "totalDiscovered": {
+                      "type": "integer"
+                    },
+                    "returnedCount": {
+                      "type": "integer"
+                    },
+                    "sitemapsProcessed": {
+                      "type": "integer"
+                    },
+                    "urls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "sitemapLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or source"
+          },
+          "413": {
+            "description": "Request too large"
+          }
+        }
+      }
+    }
+  }
+}

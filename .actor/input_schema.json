@@ -1,0 +1,87 @@
+{
+  "title": "DataForge MCP",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "action": {
+      "type": "string",
+      "title": "Tool",
+      "description": "Choose the matching options below. Other blocks are ignored.",
+      "enum": [
+        "extract_pdf_text",
+        "extract_spreadsheet",
+        "transform_dedupe_dataset",
+        "fetch_rss_atom",
+        "extract_sitemap_urls"
+      ],
+      "enumTitles": [
+        "PDF text",
+        "Spreadsheet",
+        "Dataset transformation",
+        "RSS and Atom",
+        "Sitemap URLs"
+      ],
+      "default": "transform_dedupe_dataset",
+      "prefill": "transform_dedupe_dataset"
+    },
+    "extract_pdf_text": {
+      "type": "object",
+      "editor": "json",
+      "title": "PDF text options",
+      "description": "Extract PDF pages and metadata from pdfBase64 or pdfUrl, optionally selecting a page range.",
+      "prefill": {
+        "pdfBase64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFs0IDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgMyAwIFIgPj4gPj4gL0NvbnRlbnRzIDUgMCBSID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNDcgPj4Kc3RyZWFtCkJUIC9GMSAxNCBUZiA1MCA3MDAgVGQgKEhlbGxvIERhdGFGb3JnZSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAxODUgMDAwMDAgbiAKMDAwMDAwMDMxMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjQwNwolJUVPRgo="
+      }
+    },
+    "extract_spreadsheet": {
+      "type": "object",
+      "editor": "json",
+      "title": "Spreadsheet options",
+      "description": "Read XLSX, CSV or TSV from fileBase64, fileUrl or csvText and infer column types.",
+      "prefill": {
+        "csvText": "city,count\nParis,2\nLima,3",
+        "markdownRows": 2
+      }
+    },
+    "transform_dedupe_dataset": {
+      "type": "object",
+      "editor": "json",
+      "title": "Dataset transformation options",
+      "description": "Merge or join JSON rows or CSV, deduplicate, filter, sort and export.",
+      "prefill": {
+        "datasets": [
+          [
+            {
+              "id": 1,
+              "name": "Ada"
+            },
+            {
+              "id": 1,
+              "name": "Ada"
+            }
+          ]
+        ],
+        "dedupeBy": "id"
+      }
+    },
+    "fetch_rss_atom": {
+      "type": "object",
+      "editor": "json",
+      "title": "RSS and Atom options",
+      "description": "Read feedUrls or inline xmlContent (RSS, Atom or JSON Feed) and return recent unique items.",
+      "prefill": {
+        "xmlContent": "<rss version=\"2.0\"><channel><title>News</title><item><title>DataForge update</title><link>https://example.org/news</link></item></channel></rss>"
+      }
+    },
+    "extract_sitemap_urls": {
+      "type": "object",
+      "editor": "json",
+      "title": "Sitemap URLs options",
+      "description": "Discover and filter sitemap URLs from a site root, direct sitemapUrl or inline xmlContent.",
+      "prefill": {
+        "xmlContent": "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://example.org/docs</loc></url></urlset>"
+      }
+    }
+  },
+  "required": ["action"]
+}

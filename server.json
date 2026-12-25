@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.maudie0308/dataforge-mcp",
+  "title": "DataForge MCP",
+  "description": "Extract PDFs and tables, transform datasets, read feeds and discover sitemap URLs on Apify.",
+  "version": "1.0.0",
+  "remotes": [{ "type": "streamable-http", "url": "https://juicy-attic--dataforge-mcp.apify.actor/mcp" }]
+}

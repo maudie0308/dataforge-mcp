@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "DataForge results",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "title": "Result and artifact link",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    },
+    "dataset": {
+      "type": "string",
+      "title": "Run summaries",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

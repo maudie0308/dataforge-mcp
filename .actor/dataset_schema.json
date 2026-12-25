@@ -1,0 +1,46 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "required": ["action", "fileName", "mimeType", "sizeBytes", "downloadUrl"],
+    "properties": {
+      "action": { "type": "string" },
+      "fileName": { "type": "string" },
+      "mimeType": { "type": "string" },
+      "sizeBytes": { "type": "integer" },
+      "downloadUrl": { "type": "string" },
+      "extractedPages": { "type": "integer" },
+      "rowCount": { "type": "integer" },
+      "outputRowCount": { "type": "integer" },
+      "itemCount": { "type": "integer" },
+      "returnedCount": { "type": "integer" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Exports",
+      "transformation": {
+        "fields": [
+          "action",
+          "fileName",
+          "sizeBytes",
+          "downloadUrl",
+          "extractedPages",
+          "rowCount",
+          "outputRowCount",
+          "itemCount",
+          "returnedCount"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "action": { "label": "Tool", "format": "text" },
+          "fileName": { "label": "File", "format": "text" },
+          "downloadUrl": { "label": "Download", "format": "link" },
+          "sizeBytes": { "label": "Bytes", "format": "number" }
+        }
+      }
+    }
+  }
+}
