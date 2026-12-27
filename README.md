@@ -1,5 +1,7 @@
 # DataForge MCP
 
+[![DataForge MCP connector](https://glama.ai/mcp/connectors/io.github.maudie0308/dataforge-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.maudie0308/dataforge-mcp)
+
 Extract searchable text from PDFs, turn XLSX and CSV files into JSON, merge datasets, read RSS and Atom feeds, or discover sitemap URLs. DataForge runs the same five tools through an Apify batch Actor, a stateless MCP server, and a REST API for n8n, Make, and custom pipelines.
 
 ## Try it without external data
