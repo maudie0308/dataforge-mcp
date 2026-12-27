@@ -4,6 +4,8 @@
   "title": "DataForge MCP",
   "description": "Extract PDF text and spreadsheets, join or deduplicate datasets, read RSS and Atom feeds, and discover sitemap URLs via MCP, REST or batch runs.",
   "version": "1.0",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
   "webServerSchema": "./openapi.json",

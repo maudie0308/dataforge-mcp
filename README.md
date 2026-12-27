@@ -1,103 +1,228 @@
-# DataForge MCP
+# DataForge MCP — PDF Text, Spreadsheet Parser, Dataset ETL, RSS/Atom & Sitemap Extractor
+
+[![Run on Apify Store](https://img.shields.io/badge/Apify%20Store-Run%20DataForge%20MCP-00A859?style=for-the-badge&logo=apify)](https://apify.com/juicy_attic/dataforge-mcp)
+[![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-5144DC?style=for-the-badge)](https://apify.com/juicy_attic/dataforge-mcp)
 
 [![DataForge MCP connector](https://glama.ai/mcp/connectors/io.github.maudie0308/dataforge-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.maudie0308/dataforge-mcp)
 
-Extract searchable text from PDFs, turn XLSX and CSV files into JSON, merge datasets, read RSS and Atom feeds, or discover sitemap URLs. DataForge runs the same five tools through an Apify batch Actor, a stateless MCP server, and a REST API for n8n, Make, and custom pipelines.
+> **Hosted Cloud Endpoint (Live on Apify Store)**: [`https://apify.com/juicy_attic/dataforge-mcp`](https://apify.com/juicy_attic/dataforge-mcp) · **OAuth MCP Gateway**: `https://mcp.apify.com/?actors=juicy_attic/dataforge-mcp` · **Studio Catalog**: [`https://maudie0308.github.io/max-ai-studio/`](https://maudie0308.github.io/max-ai-studio/)
 
-## Try it without external data
+Give AI agents (**Claude Desktop, Cursor, Windsurf, VS Code, ChatGPT, Codex**) and automation pipelines (**n8n, Make, Zapier**) fast, deterministic **data extraction and ETL tools**: extract searchable text & Markdown from **PDFs**, parse **XLSX/CSV/TSV spreadsheets** with inferred column types, **join/dedupe/filter/sort datasets**, aggregate **RSS/Atom/JSON feeds**, and discover filtered **sitemap URLs** — powered by pure Node.js with **zero headless browser overhead** and **strict DNS-pinned SSRF protection**.
 
-In Apify Console, select a tool and run its prefilled example. All five examples work offline. Only the options block matching `action` runs. For a batch request you can also put the arguments at the top level.
+Built as an **Apify Standby MCP Server + Batch Actor** with transparent **Pay-Per-Event (PPE)** billing. Invalid inputs, SSRF blocks, empty results, and failed runs are **never billed ($0)**.
+
+---
+
+## Free Trial & Transparent Pricing
+
+- **Apify Free Plan includes $5/month in free platform credits** (no credit card required to start) — enough for **416 PDF text extractions** (`$0.012`/call), **500 spreadsheet parses** (`$0.010`/call), **625 dataset transformations or sitemap extractions** (`$0.008`/call), or **833 RSS/Atom feed aggregations** (`$0.006`/call) every month.
+- **$0 billed on errors or empty results:** Invalid inputs, private/loopback SSRF blocks, oversized downloads (> 10 MiB), and zero-result executions never trigger a tool charge.
+- **Zero-config batch demo:** Open [DataForge MCP on Apify Store](https://apify.com/juicy_attic/dataforge-mcp), click **Try for free**, and hit **Start** — all five tools include offline-ready sample prefills.
+
+| Tool / Action | Billing Event | Price (USD / Call) | Calls per $5 Credit | What It Delivers |
+| :--- | :--- | :---: | :---: | :--- |
+| **`extract_pdf_text`** | `pdf-extracted` | `$0.012` | 416 | Extracts per-page text, Markdown headings, document metadata, and page/word counts from `pdfBase64` or public `pdfUrl` with optional `pageRange` (e.g. `1-3,5`), `maxChars` (up to 2M), and `markdown`/`text`/`json` export. |
+| **`extract_spreadsheet`** | `spreadsheet-extracted` | `$0.010` | 500 | Parses `.xlsx`, `.csv`, or `.tsv` (`fileBase64`, `fileUrl`, or inline `csvText`) into clean JSON/CSV with inferred `columnTypes`, preserved leading zeros, multi-sheet support (up to 20 sheets / 50,000 rows), and Markdown preview. |
+| **`transform_dedupe_dataset`** | `dataset-transformed` | `$0.008` | 625 | Merges or inner/left-joins two JSON/CSV datasets (up to 50,000 rows), deduplicates by one or more columns, filters (`eq`/`neq`/`contains`/`gt`/`lt`/`nonEmpty`), sorts numerically, projects columns, and exports `json`/`csv`/`ndjson`/`markdown`. |
+| **`fetch_rss_atom`** | `rss-fetched` | `$0.006` | 833 | Aggregates 1–10 RSS 2.0, Atom 1.0, or JSON Feed 1.1 feeds (or inline `xmlContent`), deduplicates by link/GUID, filters by `keywords` and `sinceIsoDate`, sorts newest first, and optionally builds a Markdown digest. |
+| **`extract_sitemap_urls`** | `sitemap-extracted` | `$0.008` | 625 | Discovers sitemap URLs from a site root (`robots.txt` + `/sitemap.xml`), direct XML/gzip URL, or inline `xmlContent`, follows sitemap indexes (up to depth 2 / 15 sitemaps), filters by RE2 regex and `lastmodAfter`, and exports up to 20,000 URLs. |
+
+> *Pricing reflects Apify Free-tier PPE rates. Paid Apify tiers receive automatic volume discounts (Bronze 10% off, Silver 20% off, Gold 30% off). Apify platform actor-start fee (`apify-actor-start`) is `$0.00005` per GB start.*
+
+---
+
+## 1-Click MCP Connect (Claude Desktop, Cursor, Windsurf, VS Code, n8n)
+
+### Option 1 — Apify Hosted OAuth Gateway (No Manual API Token Needed)
+
+Use Apify's OAuth-enabled MCP endpoint in Claude Connectors, Cursor, or any OAuth-capable MCP client:
+
+```text
+https://mcp.apify.com/?actors=juicy_attic/dataforge-mcp
+```
+
+### Option 2 — Direct Standby Streamable HTTP (`/mcp`)
+
+Use your Apify API token (`Authorization: Bearer <YOUR_APIFY_TOKEN>`) for sub-second stateless MCP calls (no session ID needed; send `Accept: application/json, text/event-stream`):
+
+- **Cursor (`~/.cursor/mcp.json`) / Windsurf (`~/.codeium/windsurf/mcp_config.json`):**
+
+```json
+{
+  "mcpServers": {
+    "dataforge": {
+      "url": "https://juicy-attic--dataforge-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}
+```
+
+- **VS Code (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
+    "dataforge": {
+      "type": "http",
+      "url": "https://juicy-attic--dataforge-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:apify_token}"
+      }
+    }
+  }
+}
+```
+
+- **Claude Desktop (`claude_desktop_config.json` via `mcp-remote`):**
+
+```json
+{
+  "mcpServers": {
+    "dataforge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://juicy-attic--dataforge-mcp.apify.actor/mcp",
+        "--header",
+        "Authorization: Bearer <YOUR_APIFY_TOKEN>"
+      ]
+    }
+  }
+}
+```
+
+- **n8n (HTTP Request Node):**
+  - **Method:** `POST`
+  - **URL:** `https://juicy-attic--dataforge-mcp.apify.actor/api/tools/extract_spreadsheet`
+  - **Header:** `Authorization: Bearer {{$env.APIFY_TOKEN}}` and `Content-Type: application/json`
+  - **Body (JSON):** Tool arguments directly (see cURL example below).
+
+---
+
+## Example Output
+
+Calling `transform_dedupe_dataset` on Apify returns structured counts, preview rows, and an `artifact` object with a direct Key-Value Store `downloadUrl`:
+
+```json
+{
+  "inputRowCount": 3,
+  "outputRowCount": 2,
+  "duplicatesRemoved": 1,
+  "columns": ["company", "score"],
+  "previewRows": [
+    { "company": "Delta", "score": "9" },
+    { "company": "Acme", "score": 8 }
+  ],
+  "artifact": {
+    "fileName": "transform_dedupe_dataset-6c263fc1-3dd5-4915-b7cb-cf58ed7e4706.csv",
+    "downloadUrl": "https://api.apify.com/v2/key-value-stores/<STORE_ID>/records/transform_dedupe_dataset-6c263fc1-3dd5-4915-b7cb-cf58ed7e4706.csv",
+    "mimeType": "text/csv",
+    "sizeBytes": 28
+  }
+}
+```
+
+*(Local HTTP runs outside Apify return `artifact.downloadUrl: null` alongside inline `artifact.base64`.)*
+
+---
+
+## Why DataForge MCP?
+
+- **5 Essential Data & ETL Tools in 1 Endpoint**: PDF text extraction, XLSX/CSV/TSV parsing, dataset joins & deduplication, RSS/Atom/JSON Feed aggregation, and sitemap URL discovery.
+- **Native MCP Streamable HTTP (`/mcp`) + Direct REST (`/api/tools/{toolName}`) + OpenAPI 3.1 (`GET /openapi.json`)**: Structured responses tailored for both LLM tool calls and deterministic ETL workflows.
+- **Strict DNS-Pinned SSRF Defense**: Only public HTTP/HTTPS sources are accepted; every download validates DNS resolution across up to 4 redirects, pins the resolved IP, and enforces a shared 10-second deadline.
+- **Deterministic & Bounded**: 10 MiB per-file download limit, 16 MiB JSON request limit, 32 MiB export limit, RE2-safe regex filtering, and up to 50,000 rows per dataset.
+
+---
+
+## Direct REST & Batch Mode Examples
+
+### Direct REST (cURL / n8n / Make)
+
+```bash
+curl -fsS -X POST "https://juicy-attic--dataforge-mcp.apify.actor/api/tools/extract_spreadsheet" \
+  -H "Authorization: Bearer <YOUR_APIFY_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"csvText":"product,stock\nTea,12\nCoffee,8","markdownRows":2}'
+```
+
+### Batch Mode (Apify Console / API)
+
+Select an `action` and pass its matching options block (all 5 actions include offline-ready prefills in `.actor/input_schema.json`):
 
 ```json
 {
   "action": "transform_dedupe_dataset",
   "transform_dedupe_dataset": {
     "datasets": [
-      [{"company":"Acme","score":8},{"company":" acme ","score":7}],
+      [{ "company": "Acme", "score": 8 }, { "company": " acme ", "score": 7 }],
       "company,score\nDelta,9"
     ],
     "dedupeBy": "company",
-    "sortBy": {"column":"score","direction":"desc"},
+    "sortBy": { "column": "score", "direction": "desc" },
     "outputFormat": "csv"
   }
 }
 ```
 
-This writes two rows, Delta followed by Acme. Open the default dataset or the `OUTPUT` record for counts, filename, MIME type, byte size, and the artifact's `downloadUrl`. The full export lives in the run's key-value store. Treat download links as private.
+---
 
-## Connect an agent or workflow
+## Tool Details & Limits
 
-- Use Streamable HTTP at `https://juicy-attic--dataforge-mcp.apify.actor/mcp`. Configure Apify authentication in your client. Each request is independent and needs no session ID. Send JSON-RPC with `Accept: application/json, text/event-stream`.
-- For REST, POST the tool arguments directly to `/api/tools/{toolName}`. Use `GET /health` or `GET /` for readiness and `GET /openapi.json` for the [OpenAPI 3.1 contract](.actor/openapi.json).
-- MCP returns structured content and a JSON text representation. REST returns the result object. On Apify, read `artifact.downloadUrl`. Local HTTP runs return `artifact.base64` and a null download URL.
+- **`extract_pdf_text`**: Accepts `pdfBase64` (raw or PDF data URI) or `pdfUrl`. Default character budget is 200,000 (max 2,000,000). Scanned image-only PDFs require a separate OCR step.
+- **`extract_spreadsheet`**: First nonblank row supplies trimmed headers; blank rows are skipped; values retain source types (CSV IDs preserve leading zeros); formulas use cached values. Up to 20 selected sheets, 50,000 rows, and 2,000,000 cells.
+- **`transform_dedupe_dataset`**: Execution order is (1) append or `joinOn` (`inner`/`left`, conflicting right columns get `right_` prefix), (2) `dedupeBy` (first normalized match wins), (3) `filter` (`eq`, `neq`, `contains`, `gt`, `lt`, `nonEmpty`), (4) `sortBy` (numeric strings sort numerically) + `selectColumns`, (5) export `json`/`csv`/`ndjson`/`markdown` with `previewRows` up to 500.
+- **`fetch_rss_atom`**: Up to 10 `feedUrls` or inline `xmlContent`; `maxItems` defaults to 50 (max 500); undated items sort last and are excluded when `sinceIsoDate` is set.
+- **`extract_sitemap_urls`**: Site root checks `robots.txt` directives and `/sitemap.xml`; remote indexes follow up to `maxDepth` 2 and `maxSitemaps` 15; RE2 `includePattern`/`excludePattern` (max 200 chars each); exports up to `maxUrls` (default 1,000, max 20,000).
 
-```sh
-curl -fsS https://juicy-attic--dataforge-mcp.apify.actor/api/tools/extract_spreadsheet \
-  -H "Authorization: Bearer $APIFY_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"csvText":"product,stock\nTea,12\nCoffee,8","markdownRows":2}'
+---
+
+## FAQ
+
+**Why does opening the Standby URL directly in a browser return `HTTP 401`?**  
+Apify Standby Actors require `Authorization: Bearer <YOUR_APIFY_TOKEN>` on direct `/mcp` and `/api/tools/*` calls. To connect without manually managing a token header, use **Option 1** (`https://mcp.apify.com/?actors=juicy_attic/dataforge-mcp`) via OAuth.
+
+**Where are extracted files and transformed datasets stored?**  
+On Apify, every export is written to the Actor's **Default Key-Value Store** and returned at `artifact.downloadUrl` (and summarized in both the **Default Dataset** and the `OUTPUT` Key-Value record in batch mode). Local HTTP runs return inline `artifact.base64` with `artifact.downloadUrl: null`. Treat Apify download URLs as private.
+
+**Am I billed if a source URL fails SSRF validation, errors out, or returns zero items?**  
+No — invalid options, blocked local/private URLs, failed fetches, and empty outputs (`count === 0`) are **$0 (never billed)**. The PPE event fires only after a non-empty artifact is saved.
+
+**Can I self-host DataForge MCP with Docker?**  
+Yes! DataForge MCP is MIT-licensed and includes a standalone `Dockerfile.mcp`:
+
+```bash
+docker build -f Dockerfile.mcp -t dataforge-mcp .
+docker run --rm -p 8080:8080 dataforge-mcp
 ```
 
-## Tool reference
+---
 
-### extract_pdf_text
+## Local Development & Verification
 
-Supply `pdfBase64` (raw or PDF data URI) or `pdfUrl`. Select one-based pages with `pageRange` such as `1-3,5`. The default character budget is 200,000 across pages, adjustable with `maxChars` up to 2 million. Choose `markdown` (default), `text`, or `json` for `outputFormat`. Results include page text, Markdown headings, document metadata, page and word counts, and artifact fields. Scans require a separate OCR step.
+Use Node.js 20 or 24:
 
-### extract_spreadsheet
-
-Supply `fileBase64`, `fileUrl`, or inline `csvText`. Use UTF-8 CSV or TSV, or an XLSX workbook. The first nonblank row supplies trimmed headers. Blank rows are removed. Values retain source types, so CSV identifiers keep their leading zeros. The result includes `rows`, `columns`, inferred `columnTypes`, and sheet summaries.
-
-Choose the first worksheet by default, specify `sheetName`, or set `allSheets` to true. Multiple sheets add an `_sheet` column, prefixed with another underscore if needed. Set `markdownRows` to 1–500 for a preview and choose `json` (default) or `csv` for the export. Limits are 20 selected sheets, 50,000 rows in total and 2 million cells. Formulas use cached results.
-
-### transform_dedupe_dataset
-
-Pass one or two entries in `datasets`. Each entry can be an array of objects or a CSV string. Operations run in this order.
-
-1. Append inputs or set `joinOn` to `{"leftKey":"id","rightKey":"customerId","joinType":"left"}`. Inner joins are the default. Matching ignores case and surrounding whitespace. Blank keys never join. Multiple matches expand to multiple rows. Conflicting right-hand columns get a `right_` prefix.
-2. Set `dedupeBy` to a column or array of columns. The first normalized match wins. Fully blank keys remain separate.
-3. Use `filter` with `column`, `operator` and `value`. Supported operators are `eq`, `neq`, `contains`, `gt`, `lt`, and `nonEmpty` (no value needed).
-4. Set `sortBy` with `column` and `direction` (`asc` or `desc`), then project `selectColumns`. Numeric strings compare numerically.
-5. Export `json` (default), `csv`, `ndjson`, or `markdown`. Results include input and output counts, duplicates removed, columns, and the first 10 rows by default. Set `previewRows` up to 500.
-
-Each input and each join result supports up to 50,000 rows. CSV exports preserve cell contents. Import untrusted values as text in spreadsheet applications.
-
-### fetch_rss_atom
-
-Pass 1–10 `feedUrls` or a single `xmlContent` string containing RSS 2.0, Atom 1.0, or JSON Feed 1.1. Filter with any of the case-insensitive `keywords` in the title or summary and an inclusive `sinceIsoDate`. Results are sorted newest first and deduplicated by link or GUID. Undated items sort last and are excluded by a date filter. Set `maxItems` (default 50, maximum 500) and `includeMarkdown` for an optional digest. The JSON artifact contains the selected items.
-
-### extract_sitemap_urls
-
-Pass a site root or direct XML or gzip URL as `sitemapUrl`. A root checks robots.txt directives and /sitemap.xml. Remote indexes follow unique sitemap links up to `maxDepth` 2 and `maxSitemaps` 15. Inline `xmlContent` stays offline. An inline index lists child references in `sitemapLinks` without fetching them.
-
-Filter with RE2-compatible `includePattern` and `excludePattern` (200 characters each), and `lastmodAfter` for a strictly later modification date. Results count distinct URLs before filtering and export up to `maxUrls` (default 1,000, maximum 20,000). Dates accept YYYY-MM-DD or ISO timestamps with a time zone.
-
-## Limits and billing
-
-Only public HTTP and HTTPS sources are accepted. Each download checks DNS addresses and up to four redirects, pins the address, and shares a 10-second deadline across redirects. The per-file limit is 10 MiB, HTTP JSON requests allow 16 MiB, and exports allow 32 MiB. Invalid sources or options fail the request.
-
-Configure the corresponding pay-per-event names on Apify. Each successful non-empty tool result triggers one event after storage. Batch runs also save the summary before charging. Local runs make no charges.
-
-| Tool | Event |
-| --- | --- |
-| extract_pdf_text | pdf-extracted |
-| extract_spreadsheet | spreadsheet-extracted |
-| transform_dedupe_dataset | dataset-transformed |
-| fetch_rss_atom | rss-fetched |
-| extract_sitemap_urls | sitemap-extracted |
-
-## Local development
-
-Use Node.js 20 or 24. Run the following from the project root.
-
-```sh
+```bash
 npm ci
 npm run typecheck
 npm run build
 npm test
-MCP_SERVER_MODE=1 npm start
+npm run start:mcp
 ```
 
-The local server listens on port 8080 unless overridden by `ACTOR_WEB_SERVER_PORT` or `APIFY_CONTAINER_PORT`. Keep it on a trusted network. For batch mode, put the batch example in `storage/key_value_stores/default/INPUT.json` and run `npm start` without the server flag. The Docker build uses an isolated `/opt/dataforge` working directory.
+- Health check: `GET http://localhost:8080/health` (or `GET /`)
+- OpenAPI 3.1 contract: `GET http://localhost:8080/openapi.json` ([`.actor/openapi.json`](.actor/openapi.json))
+- MCP endpoint: `POST http://localhost:8080/mcp`
+- Listens on port `8080` unless overridden by `ACTOR_WEB_SERVER_PORT` or `APIFY_CONTAINER_PORT`. Keep local instances on a trusted network.
 
-[Commercial support via PayPal](https://paypal.me/maxmaudie0308)
+---
+
+## Custom Enterprise / Self-Hosted Support
+
+Need custom ETL connectors, larger file/row quotas, or dedicated commercial support for self-hosted deployments?
+
+[![Commercial Support](https://img.shields.io/badge/PayPal-Commercial%20License-00457C?style=for-the-badge&logo=paypal)](https://paypal.me/maxmaudie0308)

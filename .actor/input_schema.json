@@ -1,5 +1,6 @@
 {
   "title": "DataForge MCP",
+  "description": "Select a data extraction or ETL action and edit its matching JSON options block. Only the selected tool runs. All five actions include offline-ready sample prefills.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
